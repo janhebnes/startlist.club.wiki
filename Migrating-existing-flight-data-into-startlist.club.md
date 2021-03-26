@@ -1,14 +1,12 @@
-# Migrating existing flight data into startlist.club
+# From startlist.club project to startlist.club project
 
-## From startlist.club project to startlist.club project
-
-### Importing resources that are not present
+## Importing resources that are not present
 Start from the Flights table and evaluate all required references you will need to map into for migrating flights. 
 
-#### Pilots 
+### Pilots 
 Generating insert script and hand editing so you remove the id an change the clubid, or remove potential existing pilots. 
 
-#### Planes
+### Planes
 Example import of Planes from a locale instance of startlist.club in VSK 
 The generated SQL was extended with `Registration not in ('OY-XHW','OY-EXJ','OY-XGG','OY-XTL','PH-1457','OY-XDP','OY-XSZ','OY-SEX')` for removing planes already present in the target system. 
 
@@ -25,7 +23,7 @@ The generated SQL was extended with `Registration not in ('OY-XHW','OY-EXJ','OY-
     EXEC (@Sql)
 ```
 
-### Creating target mapping tables for flights related tables
+## Creating target mapping tables for flights related tables
 Operating with the below approach lets you import the map data to the source database for later generating the flight insert scripts including the business key of the target system. 
 On the way custom editing can take place if required for cleaning the mapping data (type differences in pilot names or locations)
 
