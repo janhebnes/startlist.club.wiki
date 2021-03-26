@@ -70,6 +70,16 @@ SELECT [FlightId], [Date] INTO FlightIdKeys FROM Flights
 ```
 Export FlightIdKeys data from target to source for allowing the detection of conflicting flightid keys
 Drop after export.
+Import on source with the following table including a column FlightIdReplacement for generating id when we have conflicting ids 
+
+```sql
+CREATE TABLE [dbo].[FlightIdKeys](
+	[FlightId] [uniqueidentifier] NOT NULL,
+	[Date] [datetime] NOT NULL,
+	[FlightIdReplacement] [uniqueidentifier] NULL,
+) ON [PRIMARY]
+GO
+```
 
 ## Fitting mapping tables into the Flight of the source 
 
