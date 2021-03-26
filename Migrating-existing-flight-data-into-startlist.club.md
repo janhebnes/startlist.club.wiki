@@ -28,60 +28,29 @@ Operating with the below approach lets you import the map data to the source dat
 On the way custom editing can take place if required for cleaning the mapping data (type differences in pilot names or locations)
 
 ```sql
-    DECLARE @fields VARCHAR(max); SET @fields = '[ClubId],[Name],[LocationId]' -- your fields, keep []
-    DECLARE @table VARCHAR(max); SET @table = 'Clubs' -- your table
+    -- =============================================
+-- Description: Create sql for creating mapping tables for migrating data from different sources to startlist.club
+-- provide your fields with , and keep [] and then table 
+-- Changelog: 
+-- 2021-03-26  Jan Hebnes  Created
+-- =============================================
+CREATE OR ALTER procedure [dbo].[system_GenerateScriptForMapTable]
+	@table VARCHAR(max),
+	@fields VARCHAR(max)
+as
+begin
+DECLARE @Sql VARCHAR(max)
+SET @Sql = 'DECLARE @s VARCHAR(MAX)
+SELECT @s = ISNULL(@s + '' UNION '', ''SELECT ' + @fields + ' INTO ' + @table + 'Map FROM (SELECT NULL as '+ REPLACE(@fields, ',', ', NULL as ') +' UNION '') + CHAR(13) + CHAR(10) +
+''SELECT '' + ' + REPLACE(REPLACE(REPLACE(@fields, ',', ' + '', '' + '), '[', ''''''''' + CAST('),']',' AS VARCHAR(max)) + ''''''''') +' FROM ' + @table + '
+PRINT @s + '') target'''
+--PRINT @Sql
+EXEC (@Sql)
+end
 
-    DECLARE @Sql VARCHAR(max)
-    SET @Sql = 'DECLARE @s VARCHAR(MAX)
-    SELECT @s = ISNULL(@s + '' UNION '', ''INSERT INTO ' + @table + 'Map(' + @fields + ')'') + CHAR(13) + CHAR(10) +
-    ''SELECT '' + ' + REPLACE(REPLACE(REPLACE(@fields, ',', ' + '', '' + '), '[', ''''''''' + CAST('),']',' AS VARCHAR(max)) + ''''''''') +' FROM ' + @table + '
-    PRINT @s'
-    --PRINT @Sql
-    EXEC (@Sql)
-    GO
-    DECLARE @fields VARCHAR(max); SET @fields = '[PlaneId],[Registration]' -- your fields, keep []
-    DECLARE @table VARCHAR(max); SET @table = 'Planes' -- your table
-
-    DECLARE @Sql VARCHAR(max)
-    SET @Sql = 'DECLARE @s VARCHAR(MAX)
-    SELECT @s = ISNULL(@s + '' UNION '', ''INSERT INTO ' + @table + 'Map(' + @fields + ')'') + CHAR(13) + CHAR(10) +
-    ''SELECT '' + ' + REPLACE(REPLACE(REPLACE(@fields, ',', ' + '', '' + '), '[', ''''''''' + CAST('),']',' AS VARCHAR(max)) + ''''''''') +' FROM ' + @table + '
-    PRINT @s'
-    --PRINT @Sql
-    EXEC (@Sql)
-    GO
-    DECLARE @fields VARCHAR(max); SET @fields = '[PilotId],[Name],[ClubId]' -- your fields, keep []
-    DECLARE @table VARCHAR(max); SET @table = 'Pilots' -- your table
-
-    DECLARE @Sql VARCHAR(max)
-    SET @Sql = 'DECLARE @s VARCHAR(MAX)
-    SELECT @s = ISNULL(@s + '' UNION '', ''INSERT INTO ' + @table + 'Map(' + @fields + ')'') + CHAR(13) + CHAR(10) +
-    ''SELECT '' + ' + REPLACE(REPLACE(REPLACE(@fields, ',', ' + '', '' + '), '[', ''''''''' + CAST('),']',' AS VARCHAR(max)) + ''''''''') +' FROM ' + @table + '
-    PRINT @s'
-    --PRINT @Sql
-    EXEC (@Sql)
-    GO
-    DECLARE @fields VARCHAR(max); SET @fields = '[LocationId],[Name]' -- your fields, keep []
-    DECLARE @table VARCHAR(max); SET @table = 'Locations' -- your table
-
-    DECLARE @Sql VARCHAR(max)
-    SET @Sql = 'DECLARE @s VARCHAR(MAX)
-    SELECT @s = ISNULL(@s + '' UNION '', ''INSERT INTO ' + @table + 'Map(' + @fields + ')'') + CHAR(13) + CHAR(10) +
-    ''SELECT '' + ' + REPLACE(REPLACE(REPLACE(@fields, ',', ' + '', '' + '), '[', ''''''''' + CAST('),']',' AS VARCHAR(max)) + ''''''''') +' FROM ' + @table + '
-    PRINT @s'
-    --PRINT @Sql
-    EXEC (@Sql)
-    GO
-    DECLARE @fields VARCHAR(max); SET @fields = '[StartTypeId],[Name],[ClubId]' -- your fields, keep []
-    DECLARE @table VARCHAR(max); SET @table = 'StartTypes' -- your table
-
-    DECLARE @Sql VARCHAR(max)
-    SET @Sql = 'DECLARE @s VARCHAR(MAX)
-    SELECT @s = ISNULL(@s + '' UNION '', ''INSERT INTO ' + @table + 'Map(' + @fields + ')'') + CHAR(13) + CHAR(10) +
-    ''SELECT '' + ' + REPLACE(REPLACE(REPLACE(@fields, ',', ' + '', '' + '), '[', ''''''''' + CAST('),']',' AS VARCHAR(max)) + ''''''''') +' FROM ' + @table + '
-    PRINT @s'
-    --PRINT @Sql
-    EXEC (@Sql)
-
-    GO
+EXEC [dbo].[system_GenerateScriptForMapTable] 'Clubs', '[ClubId],[Name],[LocationId]'
+EXEC [dbo].[system_GenerateScriptForMapTable] 'Planes', '[PlaneId],[Registration]'
+EXEC [dbo].[system_GenerateScriptForMapTable] 'Pilots', '[PilotId],[Name],[ClubId]' 
+EXEC [dbo].[system_GenerateScriptForMapTable] 'Locations', '[LocationId],[Name]' 
+EXEC [dbo].[system_GenerateScriptForMapTable] 'StartTypes', '[StartTypeId],[Name],[ClubId]' 
 ```
