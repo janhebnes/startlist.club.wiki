@@ -1,4 +1,4 @@
-# Importing existing flight data into startlist.club
+# Migrating existing flight data into startlist.club
 
 ## From startlist.club project to startlist.club project
 
