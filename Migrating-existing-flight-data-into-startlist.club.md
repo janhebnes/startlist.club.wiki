@@ -63,6 +63,13 @@ SELECT @s = ISNULL(@s + ' UNION ', 'SELECT [PilotId],[Name],[ClubId] INTO Pilots
 'SELECT ' + '''' + CAST(PilotId AS VARCHAR(max)) + '''' + ', ' + '''' + CAST(Name AS VARCHAR(max)) + '''' + ', ' + '''' + CAST(ClubId AS VARCHAR(max)) + '''' FROM Pilots WHERE ClubId = 13 
  SELECT @s + ') target' 
 ```
+## Flight Ids Detection
+Generate physical table on target with 
+```sql
+SELECT [FlightId], [Date] INTO FlightIdKeys FROM Flights 
+```
+Export FlightIdKeys data from target to source for allowing the detection of conflicting flightid keys
+Drop after export.
 
 ## Fitting mapping tables into the Flight of the source 
 
