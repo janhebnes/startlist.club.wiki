@@ -44,7 +44,7 @@ SET @Sql = 'DECLARE @s VARCHAR(MAX)
 SELECT @s = ISNULL(@s + '' UNION '', ''SELECT ' + @fields + ' INTO ' + @table + 'Map FROM (SELECT NULL as '+ REPLACE(@fields, ',', ', NULL as ') +' UNION '') + CHAR(13) + CHAR(10) +
 ''SELECT '' + ' + REPLACE(REPLACE(REPLACE(@fields, ',', ' + '', '' + '), '[', ''''''''' + CAST('),']',' AS VARCHAR(max)) + ''''''''') +' FROM ' + @table + '
 PRINT @s + '') target'''
---PRINT @Sql
+PRINT @Sql
 EXEC (@Sql)
 end
 
@@ -52,5 +52,14 @@ EXEC [dbo].[system_GenerateScriptForMapTable] 'Clubs', '[ClubId],[Name],[Locatio
 EXEC [dbo].[system_GenerateScriptForMapTable] 'Planes', '[PlaneId],[Registration]'
 EXEC [dbo].[system_GenerateScriptForMapTable] 'Pilots', '[PilotId],[Name],[ClubId]' 
 EXEC [dbo].[system_GenerateScriptForMapTable] 'Locations', '[LocationId],[Name]' 
-EXEC [dbo].[system_GenerateScriptForMapTable] 'StartTypes', '[StartTypeId],[Name],[ClubId]' 
+EXEC [dbo].[system_GenerateScriptForMapTable] 'StartTypes', '[StartTypeId],[Name]' 
+```
+
+The pilot list is very big so the result in restricted in the result text view, but instead of changing the default result size you can change the outputted generating script with a where club id and use a SELECT instead of a print, that will give the full script only for the relevant pilots in the club that is being migrated
+
+```sql
+DECLARE @s VARCHAR(MAX)
+SELECT @s = ISNULL(@s + ' UNION ', 'SELECT [PilotId],[Name],[ClubId] INTO PilotsMap FROM (SELECT NULL as [PilotId], NULL as [Name], NULL as [ClubId] UNION ') + CHAR(13) + CHAR(10) +
+'SELECT ' + '''' + CAST(PilotId AS VARCHAR(max)) + '''' + ', ' + '''' + CAST(Name AS VARCHAR(max)) + '''' + ', ' + '''' + CAST(ClubId AS VARCHAR(max)) + '''' FROM Pilots WHERE ClubId = 13 
+ SELECT @s + ') target' 
 ```
