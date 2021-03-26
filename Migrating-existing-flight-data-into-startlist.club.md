@@ -11,16 +11,16 @@ Example import of Planes from a locale instance of startlist.club in VSK
 The generated SQL was extended with `Registration not in ('OY-XHW','OY-EXJ','OY-XGG','OY-XTL','PH-1457','OY-XDP','OY-XSZ','OY-SEX')` for removing planes already present in the target system. 
 
 ```sql
-    DECLARE @fields VARCHAR(max); SET @fields = '[Registration],[CompetitionId],[Class],[Type],[Model],[Seats],[Engines],[StartTypeId],[CreatedTimestamp],[CreatedBy],[LastUpdatedTimestamp],[LastUpdatedBy]' -- your fields, keep []
-    DECLARE @table VARCHAR(max); SET @table = 'Planes' -- your table
+DECLARE @fields VARCHAR(max); SET @fields = '[Registration],[CompetitionId],[Class],[Type],[Model],[Seats],[Engines],[StartTypeId],[CreatedTimestamp],[CreatedBy],[LastUpdatedTimestamp],[LastUpdatedBy]' -- your fields, keep []
+DECLARE @table VARCHAR(max); SET @table = 'Planes' -- your table
 
-    DECLARE @Sql VARCHAR(max)
-    SET @Sql = 'DECLARE @s VARCHAR(MAX)
-    SELECT @s = ISNULL(@s + '' UNION '', ''INSERT INTO ' + @table + '(' + @fields + ')'') + CHAR(13) + CHAR(10) +
+DECLARE @Sql VARCHAR(max)
+SET @Sql = 'DECLARE @s VARCHAR(MAX)
+SELECT @s = ISNULL(@s + '' UNION '', ''INSERT INTO ' + @table + '(' + @fields + ')'') + CHAR(13) + CHAR(10) +
     ''SELECT '' + ' + REPLACE(REPLACE(REPLACE(@fields, ',', ' + '', '' + '), '[', ''''''''' + CAST('),']',' AS VARCHAR(max)) + ''''''''') +' FROM ' + @table + '
-    PRINT @s'
-    PRINT @Sql
-    EXEC (@Sql)
+PRINT @s'
+PRINT @Sql
+EXEC (@Sql)
 ```
 
 ## Creating target mapping tables for flights related tables
@@ -28,7 +28,7 @@ Operating with the below approach lets you import the map data to the source dat
 On the way custom editing can take place if required for cleaning the mapping data (type differences in pilot names or locations)
 
 ```sql
-    -- =============================================
+-- =============================================
 -- Description: Create sql for creating mapping tables for migrating data from different sources to startlist.club
 -- provide your fields with , and keep [] and then table 
 -- Changelog: 
