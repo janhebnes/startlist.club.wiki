@@ -4,7 +4,7 @@
 Start from the Flights table and evaluate all required references you will need to map into for migrating flights. 
 
 ### Pilots 
-Generating insert script and hand editing so you remove the id an change the clubid, or remove potential existing pilots. 
+Generating insert script and hand editing so you remove the id field and change the clubid to the target system club, also remove any potential existing pilots already on target database. 
 
 ### Planes
 Example import of Planes from a locale instance of startlist.club in VSK 
