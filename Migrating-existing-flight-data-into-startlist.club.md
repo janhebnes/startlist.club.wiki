@@ -63,3 +63,53 @@ SELECT @s = ISNULL(@s + ' UNION ', 'SELECT [PilotId],[Name],[ClubId] INTO Pilots
 'SELECT ' + '''' + CAST(PilotId AS VARCHAR(max)) + '''' + ', ' + '''' + CAST(Name AS VARCHAR(max)) + '''' + ', ' + '''' + CAST(ClubId AS VARCHAR(max)) + '''' FROM Pilots WHERE ClubId = 13 
  SELECT @s + ') target' 
 ```
+
+## Fitting mapping tables into the Flight of the source 
+
+```sql
+SELECT TOP (1000) [Flights].[FlightId]
+      ,[Flights].[Date]
+      ,[Flights].[Departure]
+      ,[Flights].[Landing]
+      ,[Flights].[LandingCount]
+	  ,[Flights].[PlaneId] as [PlaneId→]
+      ,PlanesMap.[PlaneId] 
+      ,[Flights].[PilotId] as [PilotId→]
+	  ,PilotsMap.[PilotId] 
+      ,[Flights].[PilotBackseatId] as [PilotBackseatId→]
+	  ,[PilotsBackseatMap].PilotId as [PilotBackseatId]
+      ,[Flights].[StartTypeId] as [StartTypeId→]
+	  ,StartTypesMap.StartTypeId as [StartTypeId]
+      ,[Flights].[StartedFromId] as [StartedFromId→]
+	  ,[LocationsMap].LocationId as [StartedFromId]
+      ,[Flights].[LandedOnId] as [LandedOnId→]
+	  ,LocationsMapLanded.[LocationId] as [LandedOnId]
+      ,[Flights].[TachoDeparture]
+      ,[Flights].[TachoLanding]
+      ,[Flights].[TaskDistance]
+      ,[Flights].[Description]
+      ,[Flights].[BetalerId] as [BetalerId→] 
+	  ,[PilotsBetalerMap].PilotId as [BetalerId]
+      ,[Flights].[StartCost]
+      ,[Flights].[FlightCost]
+      ,[Flights].[TachoCost]
+      ,[Flights].[LastUpdated]
+      ,[Flights].[LastUpdatedBy]
+      ,[Flights].[RecordKey]
+      ,[Flights].[Deleted]
+  FROM [FlightJournal_VSK].[dbo].[Flights] 
+	LEFT OUTER JOIN Planes ON Planes.PlaneId = Flights.PlaneId
+	LEFT OUTER JOIN PlanesMap ON PlanesMap.Registration = Planes.Registration
+	LEFT OUTER JOIN Pilots ON Pilots.PilotId = Flights.PilotId
+	LEFT OUTER JOIN PilotsMap ON PilotsMap.[Name] = Pilots.[Name]
+	LEFT OUTER JOIN Pilots as [PilotsBackseat] ON [PilotsBackseat].PilotId = Flights.[PilotBackseatId]
+	LEFT OUTER JOIN PilotsMap as [PilotsBackseatMap] ON [PilotsBackseatMap].[Name] = [PilotsBackseat].[Name]
+	LEFT OUTER JOIN StartTypes ON StartTypes.StartTypeId = Flights.StartTypeId
+	LEFT OUTER JOIN StartTypesMap ON StartTypesMap.[Name] = StartTypes.[Name]
+	LEFT OUTER JOIN Locations ON Locations.LocationId = Flights.[StartedFromId]
+	LEFT OUTER JOIN LocationsMap ON LocationsMap.[Name] = Locations.[Name]
+	LEFT OUTER JOIN Locations as LocationsLanded ON LocationsLanded.LocationId = Flights.[LandedOnId]
+	LEFT OUTER JOIN LocationsMap as LocationsMapLanded ON LocationsMapLanded.[Name] = LocationsLanded.[Name]
+	LEFT OUTER JOIN Pilots as [PilotsBetaler] ON [PilotsBetaler].PilotId = Flights.[BetalerId]
+	LEFT OUTER JOIN PilotsMap as [PilotsBetalerMap] ON [PilotsBetalerMap].[Name] = [PilotsBetaler].[Name]
+```
