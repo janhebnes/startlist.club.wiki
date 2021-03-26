@@ -12,6 +12,7 @@ Generating insert script and hand editing so you remove the id an change the clu
 Example import of Planes from a locale instance of startlist.club in VSK 
 The generated SQL was extended with `Registration not in ('OY-XHW','OY-EXJ','OY-XGG','OY-XTL','PH-1457','OY-XDP','OY-XSZ','OY-SEX')` for removing planes already present in the target system. 
 
+```sql
     DECLARE @fields VARCHAR(max); SET @fields = '[Registration],[CompetitionId],[Class],[Type],[Model],[Seats],[Engines],[StartTypeId],[CreatedTimestamp],[CreatedBy],[LastUpdatedTimestamp],[LastUpdatedBy]' -- your fields, keep []
     DECLARE @table VARCHAR(max); SET @table = 'Planes' -- your table
 
@@ -22,11 +23,13 @@ The generated SQL was extended with `Registration not in ('OY-XHW','OY-EXJ','OY-
     PRINT @s'
     PRINT @Sql
     EXEC (@Sql)
+```
 
 ### Creating target mapping tables for flights related tables
 Operating with the below approach lets you import the map data to the source database for later generating the flight insert scripts including the business key of the target system. 
 On the way custom editing can take place if required for cleaning the mapping data (type differences in pilot names or locations)
 
+```sql
     DECLARE @fields VARCHAR(max); SET @fields = '[ClubId],[Name],[LocationId]' -- your fields, keep []
     DECLARE @table VARCHAR(max); SET @table = 'Clubs' -- your table
 
@@ -83,4 +86,4 @@ On the way custom editing can take place if required for cleaning the mapping da
     EXEC (@Sql)
 
     GO
-
+```
