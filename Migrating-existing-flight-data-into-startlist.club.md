@@ -69,7 +69,8 @@ SELECT @s = ISNULL(@s + ' UNION ', 'SELECT [PilotId],[Name],[ClubId] INTO Pilots
 ### [Flights]
  
 ```sql
-SELECT TOP (1000) [Flights].[FlightId]
+CREATE VIEW [dbo].[FlightsMapped] AS 
+SELECT [Flights].[FlightId]
       ,[Flights].[Date]
       ,[Flights].[Departure]
       ,[Flights].[Landing]
@@ -119,7 +120,8 @@ SELECT TOP (1000) [Flights].[FlightId]
 ### [FlightVersionHistory] 
 
 ```sql
-SELECT TOP (1000) [FlightVersionHistory].[FlightId]
+CREATE VIEW [dbo].[FlightVersionHistoryMapped] AS 
+SELECT [FlightVersionHistory].[FlightId]
       ,[FlightVersionHistory].[Created]
 	  ,[FlightVersionHistory].[State]
       ,[FlightVersionHistory].[Date]
@@ -167,3 +169,61 @@ SELECT TOP (1000) [FlightVersionHistory].[FlightId]
 	LEFT OUTER JOIN Pilots as [PilotsBetaler] ON [PilotsBetaler].PilotId = [FlightVersionHistory].[BetalerId]
 	LEFT OUTER JOIN PilotsMap as [PilotsBetalerMap] ON [PilotsBetalerMap].[Name] = [PilotsBetaler].[Name]
 ```
+
+##  ESTABLISH Physical Tables of the mapped data
+For allowing the generation of data insert scripts from SQL Management studio
+
+```sql
+SELECT [FlightId]
+      ,[Date]
+      ,[Departure]
+      ,[Landing]
+      ,[LandingCount]
+      ,[PlaneId]
+      ,[PilotId]
+      ,[PilotBackseatId]
+      ,[StartTypeId]
+      ,[StartedFromId]
+      ,[LandedOnId]
+      ,[TachoDeparture]
+      ,[TachoLanding]
+      ,[TaskDistance]
+      ,[Description]
+      ,[BetalerId]
+      ,[StartCost]
+      ,[FlightCost]
+      ,[TachoCost]
+      ,[LastUpdated]
+      ,[LastUpdatedBy]
+      ,[RecordKey]
+      ,[Deleted] INTO [FlightsMappedTable] FROM [FlightsMapped] 
+
+SELECT [FlightId]
+      ,[Created]
+      ,[State]
+      ,[Date]
+      ,[Departure]
+      ,[Landing]
+      ,[LandingCount]
+      ,[PlaneId]
+      ,[PilotId]
+      ,[PilotBackseatId]
+      ,[StartTypeId]
+      ,[StartedFromId]
+      ,[LandedOnId]
+      ,[TachoDeparture]
+      ,[TachoLanding]
+      ,[Description]
+      ,[BetalerId]
+      ,[LastUpdated]
+      ,[LastUpdatedBy]
+      ,[Deleted] INTO [FlightVersionHistoryMappedTable] FROM [FlightVersionHistoryMapped] 
+```
+
+## SQL Management Studio Generate insert script
+
+Export the data from FlightsMappedTable and FlightVersionHistoryMappedTable based on SQL Management Studio generate insert scripts data only. 
+Replace FlightsMappedTable with Flights and FlightVersionHistoryMappedTable with FlightVersionHistory before running the script on the target database for the migration. 
+
+## Eat cake 
+Job done.
