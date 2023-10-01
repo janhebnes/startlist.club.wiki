@@ -47,6 +47,13 @@ Identify invalid HasTrainingData records in Flights where flight is present in A
 	ON f.FlightId = ae.FlightId
   WHERE f.HasTrainingData = 0
   ORDER BY StartedFromId, ae.Instructor_PilotId, [LastUpdated] DESC
+
+-- Evaluate invalid HasTrainingData records where no AppliedExercises are present
+  SELECT DISTINCT f.*, ae.Instructor_PilotId, (SELECT TOP 1 [Name] FROM Pilots WHERE PilotId = ae.Instructor_PilotId), (SELECT TOP 1 [Email] FROM Pilots WHERE PilotId = ae.Instructor_PilotId)
+  FROM Flights f LEFT OUTER join AppliedExercises ae 
+	ON f.FlightId = ae.FlightId
+  WHERE f.HasTrainingData = 1 and ae.FlightId IS NULL 
+  ORDER BY StartedFromId, ae.Instructor_PilotId, [LastUpdated] DESC 
 ```
 
 ***
